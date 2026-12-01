@@ -3,7 +3,7 @@
   // Self-contained monochrome line-icon set (Lucide-style paths, inlined so
   // there's no runtime CDN dependency — important for offline EC2 serving).
   // Inherits color from `currentColor` and sizes via the `size` prop.
-  // Part of the terminal-data design kit; copied verbatim into university-postings.
+  // Part of the terminal-data design kit; copied verbatim into the job postings explorer.
   let { name, size = 18 }: { name: string; size?: number } = $props();
 
   const paths: Record<string, string> = {

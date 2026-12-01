@@ -2,7 +2,7 @@
 title: "Self-healing EC2 host"
 summary: "Can one cheap Spot instance run a stack of small apps with no hands on it? Yes: a Terraform-managed Docker host that is killed and replaced by AWS routinely, comes back with the same IP and data each time, and runs seven apps behind Cloudflare tunnels."
 kind: "Running now"
-updated: "2026-11-10"
+updated: "2026-12-01"
 order: 10
 ---
 
@@ -45,7 +45,7 @@ kept 15 months), boot logs, and Spot prices.
 
 ## Apps it runs
 
-university-postings (scraper, feed and explorer), ask-ben (database, API, evaluation), wcc-pathfinder, a
+the job postings tracker (scraper, feed and explorer), ask-ben (database, API, evaluation), wcc-pathfinder, a
 [solar dashboard and Discord bot](/projects/solar), a journal dashboard, the workspace project-notes agent, and fantrax: 15 containers
 and nine scheduled jobs.
 
