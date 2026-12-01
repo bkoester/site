@@ -7,7 +7,7 @@ export const projects = [
     blurb: 'Terraform-managed spot host. Zero inbound ports, Cloudflare tunnels, scheduled scale-to-zero, EBS snapshots.',
     why: 'The infrastructure everything else here runs on.' },
   { slug: 'jobs', name: 'university-postings, a multi-source scraper', repo: 'university-postings',
-    blurb: 'Scrapes university ATS platforms with retry hardening, plus a small read-only explorer.',
+    blurb: 'Scrapes university job sites daily with retry hardening, keeps a history of every posting, and has a small read-only explorer on top.',
     why: 'Data engineering and reliability work, on messy sources.' },
   { slug: 'solar', name: 'Solar telemetry and a tariff-aware bot', repo: 'solar',
     blurb: 'Home solar data into Athena, a dashboard, and a Discord bot that says when to run the dryer under a time-of-day tariff.',
