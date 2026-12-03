@@ -10,12 +10,14 @@
 //   - the H1 and the first paragraph become the page title and summary
 //   - internal sections are dropped (OMIT below)
 //   - ```mermaid blocks are rendered to SVG in static/case-studies/ (needs `mmdc` on PATH)
+//   - images with a relative path (![alt](car-search/1-map.png)) are copied to static/case-studies/ as
+//     <slug>--<file name>; a missing image stops the sync rather than publishing a broken page
 //   - links to other case studies point at /projects/<slug> if that one is published, else become plain text
 //   - links to paper summaries point at the paper's DOI or URL
 //   - links to github.com/bkoester repos are kept only for repos the portfolio inventory lists as public
 //   - 10^14 becomes a superscript, and bare doi:/hdl: references become links
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,6 +117,26 @@ function renderDiagrams(body, slug) {
   });
 }
 
+// Copies each relative image next to the generated page and swaps the Markdown for a figure. Runs
+// before rewriteLinks, which would otherwise read ![alt](path) as a link and keep only its text.
+const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
+
+function copyImages(body, file, portfolio, slug) {
+  return body.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (whole, alt, href) => {
+    if (/^(https?:|\/|data:)/i.test(href)) return whole;
+    const target = resolve(dirname(file), decodeURI(href));
+    const rel = relative(portfolio, target);
+    if (rel.startsWith('..') || !IMAGE.test(target) || !existsSync(target)) {
+      throw new Error(`${slug}: image ${href} is missing, outside the portfolio, or not an image`);
+    }
+    const name = `${slug}--${basename(target)}`;
+    copyFileSync(target, join(IMG, name));
+    const text = (alt || 'Screenshot').replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;');
+    if (!alt) console.warn(`  ${slug}: image ${href} has no alt text`);
+    return `<figure class="shot"><img src="/case-studies/${name}" alt="${text}" loading="lazy" /></figure>`;
+  });
+}
+
 function rewriteLinks(body, file, portfolio, published, repos) {
   return body.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, text, href) => {
     const gh = href.match(/^https:\/\/github\.com\/bkoester\/([\w.-]+)\/?$/i);
@@ -170,7 +192,7 @@ function main() {
   const repos = publicRepos(portfolio);
 
   for (const f of readdirSync(OUT)) if (f.endsWith('.md')) rmSync(join(OUT, f));
-  for (const f of readdirSync(IMG)) if (f.endsWith('.svg')) rmSync(join(IMG, f));
+  for (const f of readdirSync(IMG)) if (f.endsWith('.svg') || f.includes('--')) rmSync(join(IMG, f));
 
   for (const s of chosen) {
     let body = s.body.replace(/^\s*# .*\n/, '').trim();
@@ -178,6 +200,7 @@ function main() {
     const summary = first.replace(/\s+/g, ' ').trim();
     body = dropSections(rest.join('\n\n'));
     body = renderDiagrams(body, s.slug);
+    body = copyImages(body, s.file, portfolio, s.slug);
     body = rewriteLinks(body, s.file, portfolio, published, repos);
     body = body.replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
     body = typography(body);
