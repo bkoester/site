@@ -19,9 +19,11 @@ node scripts/sync-case-studies.mjs ../portfolio   # needs mmdc (npm i -g @mermai
 npm run build
 ```
 
-The script rewrites `src/content/projects/*.md` and `static/case-studies/*.svg`; commit both. Don't edit them by
-hand. It drops the private "To resolve" list and any pitch section, points paper links at their DOIs, and keeps
-GitHub links only for repos the portfolio inventory lists as public. Styles are the `.case` rules in
+The script rewrites `src/content/projects/*.md` and `static/case-studies/` (the diagrams, and the images and
+HTML pages a case study links to, named `<slug>--<file>`); commit both. Don't edit them by hand. It drops the
+private "To resolve" list and any pitch section, points paper links at their DOIs, and keeps GitHub links only
+for repos the portfolio inventory lists as public. A linked page has to stand alone (its styles and scripts
+inline), because only the page itself is copied. Styles are the `.case` rules in
 `src/app.css`.
 
 ## Publications
