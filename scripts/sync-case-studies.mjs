@@ -12,6 +12,8 @@
 //   - ```mermaid blocks are rendered to SVG in static/case-studies/ (needs `mmdc` on PATH)
 //   - images with a relative path (![alt](car-search/1-map.png)) are copied to static/case-studies/ as
 //     <slug>--<file name>; a missing image stops the sync rather than publishing a broken page
+//   - links to pages with a relative path ([Calibration](attrition/calibration.html)) copy the page to
+//     static/case-studies/ as <slug>--<file name> and point at it there; a missing page stops the sync
 //   - links to other case studies point at /projects/<slug> if that one is published, else become plain text
 //   - links to paper summaries point at the paper's DOI or URL
 //   - links to github.com/bkoester repos are kept only for repos the portfolio inventory lists as public
@@ -137,6 +139,25 @@ function copyImages(body, file, portfolio, slug) {
   });
 }
 
+// Copies each relative .html page a case study links to next to its images and points the link there.
+// The pages are self-contained (their styles and scripts inline), so nothing else needs copying. Runs
+// before rewriteLinks, which would otherwise turn the link into plain text.
+const PAGE = /\.html?$/i;
+
+function copyPages(body, file, portfolio, slug) {
+  return body.replace(/(?<!!)\[([^\]]+)\]\(([^)\s#]+)(#[^)\s]*)?\)/g, (whole, text, href, hash) => {
+    if (/^(https?:|mailto:|\/)/i.test(href) || !PAGE.test(href)) return whole;
+    const target = resolve(dirname(file), decodeURI(href));
+    const rel = relative(portfolio, target);
+    if (rel.startsWith('..') || !existsSync(target)) {
+      throw new Error(`${slug}: page ${href} is missing or outside the portfolio`);
+    }
+    const name = `${slug}--${basename(target)}`;
+    copyFileSync(target, join(IMG, name));
+    return `[${text}](/case-studies/${name}${hash || ''})`;
+  });
+}
+
 function rewriteLinks(body, file, portfolio, published, repos) {
   return body.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, text, href) => {
     const gh = href.match(/^https:\/\/github\.com\/bkoester\/([\w.-]+)\/?$/i);
@@ -201,6 +222,7 @@ function main() {
     body = dropSections(rest.join('\n\n'));
     body = renderDiagrams(body, s.slug);
     body = copyImages(body, s.file, portfolio, s.slug);
+    body = copyPages(body, s.file, portfolio, s.slug);
     body = rewriteLinks(body, s.file, portfolio, published, repos);
     body = body.replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
     body = typography(body);
