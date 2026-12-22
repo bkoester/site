@@ -173,7 +173,7 @@ const bronze=[
 ];
 const silver=[
  {h:'Cleaned from the extract',p:'Silver task',k:'p',t:[['job_history','from ps_job, duplicates dropped'],['exits','from job_history, with EXIT_KIND'],['department_division','from pstreenode']]},
- {h:'Typed reference tables',p:'Silver task',k:'p',t:[['jobcode','ps_jobcode_tbl'],['jobcode_type','mw_jobcode_attr'],['pay_grade','ps_sal_grade_tbl'],['market_pay','mw_market_pay'],['seniority','ps_per_org_asgn'],['reviews','ps_ep_appr'],['training','ps_training'],['work_mode','mw_work_mode']]},
+ {h:'Reference tables, trimmed',p:'Silver task',k:'p',t:[['jobcode','ps_jobcode_tbl'],['jobcode_type','mw_jobcode_attr'],['pay_grade','ps_sal_grade_tbl'],['market_pay','mw_market_pay'],['seniority','ps_per_org_asgn'],['reviews','ps_ep_appr'],['training','ps_training'],['work_mode','mw_work_mode']]},
  {h:'Metrics in-between',p:'Silver task, SQL files 01 to 07',k:'p',t:[['month_ends'],['appointment_spans'],['job_type_spans'],['division_spans'],['person_month'],['hires','one row per person who joined'],['separations','one row per person who left']]},
  {h:'Scratch and logs',p:'Bookkeeping nobody consumes',k:'p',t:[['work_person_state','gold task, dropped after'],['work_population','gold task, dropped after'],['load_log','bronze task, one row per load'],['pipeline_runs','gold task, counts per run']]},
  {h:'Training log',p:'mwsim_train',k:'m',t:[['model_runs','one row per training run, what it registered']]}
