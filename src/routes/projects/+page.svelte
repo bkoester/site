@@ -2,6 +2,7 @@
   import { site } from '$lib/site';
   import { projects } from '$lib/projects';
   import { caseStudies } from '$lib/casestudies';
+  import { livePages } from '$lib/live';
   import Icon from '$lib/components/Icon.svelte';
 </script>
 
@@ -39,3 +40,17 @@
     </article>
   {/each}
 </div>
+
+{#if livePages.length}
+  <div class="section-head"><h2>Live pages</h2></div>
+  <div class="cards two">
+    {#each livePages as l}
+      <a class="card" href={l.url}>
+        <span class="label">Live · sign-in required</span>
+        <span class="title">{l.name}</span>
+        <span class="summary">{l.blurb}</span>
+        <span class="meta"><Icon name="external-link" size={12} /> {l.url.replace('https://', '')}</span>
+      </a>
+    {/each}
+  </div>
+{/if}
